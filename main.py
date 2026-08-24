@@ -1,20 +1,26 @@
-﻿import database
-from fastapi import FastAPI
-from routes import router as contacts_router
+﻿from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-database.Base.metadata.create_all(bind=database.engine)
+from database import engine, Base
+from routes import auth, contacts
 
-app = FastAPI(
-    title="Contacts REST API",
-    description="REST API для управління контактами",
-    version="1.0.0",
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="Contacts API with Auth")
+
+# Налаштування CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-app.include_router(contacts_router)
+app.include_router(auth.router, prefix="/api")
+app.include_router(contacts.router, prefix="/api")
 
 
 @app.get("/")
-def root():
-    return {
-        "message": "Welcome to Contacts REST API. Visit /docs for Swagger UI."
-    }
+def read_root():
+    return {"message": "Welcome to Contacts API!"}

@@ -1,14 +1,17 @@
 ﻿from datetime import date
+from typing import Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
+# --- Схеми для контактів ---
+
 class ContactBase(BaseModel):
-    first_name: str = Field(..., max_length=50, example="John")
-    last_name: str = Field(..., max_length=50, example="Doe")
-    email: EmailStr = Field(..., example="john.doe@example.com")
-    phone_number: str = Field(..., max_length=20, example="+380991234567")
-    birthday: date = Field(..., example="1995-05-15")
-    additional_data: str | None = Field(default=None, example="Developer")
+    first_name: str = Field(min_length=1, max_length=50)
+    last_name: str = Field(min_length=1, max_length=50)
+    email: EmailStr
+    phone_number: str = Field(min_length=5, max_length=20)
+    birthday: date
+    additional_data: Optional[str] = Field(default=None, max_length=250)
 
 
 class ContactCreate(ContactBase):
@@ -21,5 +24,30 @@ class ContactUpdate(ContactBase):
 
 class ContactResponse(ContactBase):
     id: int
+    user_id: int
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# --- Схеми для користувачів та аутентифікації ---
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=6, max_length=50)
+
+
+class UserResponse(BaseModel):
+    id: int
+    email: EmailStr
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class Token(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+
+class TokenData(BaseModel):
+    email: Optional[str] = None
